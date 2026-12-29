@@ -4,6 +4,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.item.Equipment;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
@@ -29,7 +30,7 @@ public class DummyScreenHandler extends ScreenHandler {
             addSlot(new Slot(equipment, i, 8, 18 + i * 18 + (i >= 4 ? 2 : 0)) {
                 @Override
                 public boolean canInsert(ItemStack stack) {
-                    return type.getType() == EquipmentSlot.Type.HAND || dummy.getPreferredEquipmentSlot(stack) == type;
+                    return type.getType() == EquipmentSlot.Type.HAND || slotFor(stack) == type;
                 }
 
                 @Override
@@ -43,6 +44,12 @@ public class DummyScreenHandler extends ScreenHandler {
                 addSlot(new Slot(inventory, col + row * 9 + 9, 8 + col * 18, 140 + row * 18));
         for (int col = 0; col < 9; col++)
             addSlot(new Slot(inventory, col, 8 + col * 18, 198));
+    }
+
+    /** Emplacement d'un objet : armure, bouclier, sinon main principale. */
+    private static EquipmentSlot slotFor(ItemStack stack) {
+        Equipment equipment = Equipment.fromStack(stack);
+        return equipment != null ? equipment.getSlotType() : EquipmentSlot.MAINHAND;
     }
 
     @Override
@@ -64,7 +71,7 @@ public class DummyScreenHandler extends ScreenHandler {
         if (index < 6) {
             if (!insertItem(stack, 6, slots.size(), true)) return ItemStack.EMPTY;
         } else {
-            EquipmentSlot wanted = dummy.getPreferredEquipmentSlot(stack);
+            EquipmentSlot wanted = slotFor(stack);
             int target = -1;
             for (int i = 0; i < 6; i++) if (SLOTS[i] == wanted) target = i;
             // Armes et outils : main principale
